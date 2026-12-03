@@ -17,29 +17,41 @@ To integrate the Monetization Kit into your project, include the following in yo
 dependencies {
 
     // Standard SDK 
-    implementation("com.github.nhtechnology:adsKit:4.0.11.1")
+    implementation("com.github.nhtechnology:adsKit:4.0.14.1")
 
     // Standard SDK + Mediation Adapters
-    implementation("com.github.nhtechnology:adsKit:4.0.11.1-adapter")
+    implementation("com.github.nhtechnology:adsKit:4.0.14.1-adapter")
 
     // RevenueCat Support
-    implementation("com.github.nhtechnology:adsKit:4.0.11.1-rc")
+    implementation("com.github.nhtechnology:adsKit:4.0.14.1-rc")
 
     // RevenueCat + Mediation Adapters
-    implementation("com.github.nhtechnology:adsKit:4.0.11.1-rc-adapter")
+    implementation("com.github.nhtechnology:adsKit:4.0.14.1-rc-adapter")
 
 
     // Next Gen SDK
-    implementation("com.github.nhtechnology:adsKit:1.0.16.1-ng")
+    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng")
 
     // Next Gen SDK + Mediation
-    implementation("com.github.nhtechnology:adsKit:1.0.16.1-ng-adapter")
+    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-adapter")
 
     // RevenueCat Support
-    implementation("com.github.nhtechnology:adsKit:1.0.16.1-ng-rc")
+    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-rc")
 
     // RevenueCat + Mediation Adapters
-    implementation("com.github.nhtechnology:adsKit:1.0.16.1-ng-rc-adapter")
+    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-rc-adapter")
+
+    // Next Gen SDK + Preloading API (interstitial, rewarded, app open)
+    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-pl")
+
+    // Next Gen SDK + Preloading API + Mediation
+    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-pl-adapter")
+
+    // Next Gen SDK + Preloading API + RevenueCat Support
+    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-pl-rc")
+
+    // Next Gen SDK + Preloading API + RevenueCat + Mediation Adapters
+    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-pl-rc-adapter")
 
 }
 ```
