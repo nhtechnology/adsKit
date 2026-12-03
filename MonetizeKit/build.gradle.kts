@@ -52,7 +52,7 @@ androidComponents {
 }
 
 group = "com.github.nhtechnology"
-version = "1.0.20.1-ng"
+version = "1.0.20.1-ng-pl"
 
 afterEvaluate {
     publishing {
@@ -62,7 +62,7 @@ afterEvaluate {
 
                 groupId = "com.github.nhtechnology"
                 artifactId = "MonetizeKit"
-                version = "1.0.20.1-ng"
+                version = "1.0.20.1-ng-pl"
             }
         }
     }
