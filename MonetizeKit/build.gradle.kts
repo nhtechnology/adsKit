@@ -55,7 +55,7 @@ androidComponents {
 }
 
 group = "com.github.nhtechnology"
-version = "4.0.11.1-adapter"
+version = "4.0.14.1-adapter"
 
 
 afterEvaluate {
@@ -65,7 +65,7 @@ afterEvaluate {
                 from(components["release"])
                 groupId = "com.github.nhtechnology"
                 artifactId = "MonetizeKit"
-                version = "4.0.11.1-adapter"
+                version = "4.0.14.1-adapter"
             }
         }
     }
@@ -85,6 +85,7 @@ dependencies {
 
 
     implementation("com.google.android.gms:play-services-ads:25.5.0")
+    implementation("com.google.android.play:hsdp:2.2.0")
     implementation("com.intuit.sdp:sdp-android:1.1.1")
     implementation("com.intuit.ssp:ssp-android:1.1.1")
 
@@ -113,11 +114,11 @@ dependencies {
 
 
     // mediation: meta, inmobi, liftoff(vungle), mintegral, pangle
-    implementation("com.google.ads.mediation:inmobi:11.4.1.2")
-    implementation("com.google.ads.mediation:vungle:7.7.8.1")
+    implementation("com.google.ads.mediation:inmobi:11.5.1.0")
+    implementation("com.google.ads.mediation:vungle:7.8.0.0")
     implementation("com.google.ads.mediation:facebook:6.22.0.1")
-    implementation("com.google.ads.mediation:mintegral:17.1.81.1")
-    implementation("com.google.ads.mediation:pangle:8.3.0.4.0")
+    implementation("com.google.ads.mediation:mintegral:17.2.21.0")
+    implementation("com.google.ads.mediation:pangle:8.4.0.5.0")
     implementation("net.premiumads.sdk:admob-adapter:2.2.6")
 
 
