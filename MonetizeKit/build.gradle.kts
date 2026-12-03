@@ -52,8 +52,7 @@ androidComponents {
 }
 
 group = "com.github.nhtechnology"
-version = "1.0.20.1-ng-adapter"
-
+version = "1.0.20.1-ng-pl-adapter"
 
 afterEvaluate {
     publishing {
@@ -62,7 +61,7 @@ afterEvaluate {
                 from(components["release"])
                 groupId = "com.github.nhtechnology"
                 artifactId = "MonetizeKit"
-                version = "1.0.20.1-ng-adapter"
+                version = "1.0.20.1-ng-pl-adapter"
             }
         }
     }
@@ -80,7 +79,6 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
-
 
 //    implementation("com.google.android.gms:play-services-ads:24.9.0")
     implementation("com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0")
