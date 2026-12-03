@@ -53,7 +53,7 @@ androidComponents {
 }
 
 group = "com.github.nhtechnology"
-version = "1.0.16.1-ng-rc"
+version = "1.0.20.1-ng-rc"
 
 
 afterEvaluate {
@@ -63,7 +63,7 @@ afterEvaluate {
                 from(components["release"])
                 groupId = "com.github.nhtechnology"
                 artifactId = "MonetizeKit"
-                version = "1.0.16.1-ng-rc"
+                version = "1.0.20.1-ng-rc"
             }
         }
     }
@@ -84,7 +84,7 @@ dependencies {
 
 
 //    implementation("com.google.android.gms:play-services-ads:24.9.0")
-    implementation("com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.5.0")
+    implementation("com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0")
     implementation("com.intuit.sdp:sdp-android:1.1.1")
     implementation("com.intuit.ssp:ssp-android:1.1.1")
 
