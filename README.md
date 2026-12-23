@@ -17,41 +17,41 @@ To integrate the Monetization Kit into your project, include the following in yo
 dependencies {
 
     // Standard SDK 
-    implementation("com.github.nhtechnology:adsKit:4.0.14.1")
+    implementation("com.github.nhtechnology:adsKit:4.0.17.1")
 
     // Standard SDK + Mediation Adapters
-    implementation("com.github.nhtechnology:adsKit:4.0.14.1-adapter")
+    implementation("com.github.nhtechnology:adsKit:4.0.17.1-adapter")
 
     // RevenueCat Support
-    implementation("com.github.nhtechnology:adsKit:4.0.14.1-rc")
+    implementation("com.github.nhtechnology:adsKit:4.0.17.1-rc")
 
     // RevenueCat + Mediation Adapters
-    implementation("com.github.nhtechnology:adsKit:4.0.14.1-rc-adapter")
+    implementation("com.github.nhtechnology:adsKit:4.0.17.1-rc-adapter")
 
 
     // Next Gen SDK
-    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng")
+    implementation("com.github.nhtechnology:adsKit:1.0.25.1-ng")
 
     // Next Gen SDK + Mediation
-    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-adapter")
+    implementation("com.github.nhtechnology:adsKit:1.0.25.1-ng-adapter")
 
     // RevenueCat Support
-    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-rc")
+    implementation("com.github.nhtechnology:adsKit:1.0.25.1-ng-rc")
 
     // RevenueCat + Mediation Adapters
-    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-rc-adapter")
+    implementation("com.github.nhtechnology:adsKit:1.0.25.1-ng-rc-adapter")
 
-    // Next Gen SDK + Preloading API (interstitial, rewarded, app open)
-    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-pl")
+    // Next Gen SDK + Preloading API (interstitial, rewarded, app open, swipeable interstitial)
+    implementation("com.github.nhtechnology:adsKit:1.0.25.1-ng-pl")
 
     // Next Gen SDK + Preloading API + Mediation
-    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-pl-adapter")
+    implementation("com.github.nhtechnology:adsKit:1.0.25.1-ng-pl-adapter")
 
     // Next Gen SDK + Preloading API + RevenueCat Support
-    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-pl-rc")
+    implementation("com.github.nhtechnology:adsKit:1.0.25.1-ng-pl-rc")
 
     // Next Gen SDK + Preloading API + RevenueCat + Mediation Adapters
-    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-pl-rc-adapter")
+    implementation("com.github.nhtechnology:adsKit:1.0.25.1-ng-pl-rc-adapter")
 
 }
 ```
@@ -75,24 +75,22 @@ dependencyResolutionManagement {
 
 ## Mediation SDK
 
-If you are using any mediation version:
+If you are using a mediation version:
 
 * `-adapter`
 * `-rc-adapter`
 * `-ng-adapter`
 * `-ng-rc-adapter`
+* `-ng-pl-adapter`
+* `-ng-pl-rc-adapter`
 
 then add the following repositories in your `settings.gradle`:
 
-```kotlin id="g2f1y2"
+```kotlin
 dependencyResolutionManagement {
     repositories {
 
         maven { url = uri("https://www.jitpack.io") }
-
-        maven {
-            url = uri("https://repo.premiumads.net/artifactory/mobile-ads-sdk/")
-        }
 
         maven {
             url = uri("https://dl-maven-android.mintegral.com/repository/mbridge_android_sdk_oversea")
@@ -106,6 +104,7 @@ dependencyResolutionManagement {
 ```
 
 > These additional repositories are required only for mediation network adapters.
+> The `repo.premiumads.net` repository is no longer needed; remove it if you added it for an older version.
 
 ---
 
@@ -115,7 +114,7 @@ Define the required plugins in your `.toml` file:
 
 ```toml id="k1brlw"
 [plugins]
-gmsServiceVersion = "4.5.0"
+gmsServiceVersion = "4.6.0"
 firebaseCrashlyticsVersion = "3.0.8"
 firebasePerfVersion = "2.0.2"
 
@@ -155,7 +154,8 @@ plugins {
 * Meta
 * Mintegral
 * Inmobi
-
+* Bigo
+* DT Exchange (Fyber)
 
 # SDK Initialization
 
@@ -170,7 +170,7 @@ These configs should be added to your `defaultRemoteConfigBuilder` in your App C
 - `IS_OPEN_AD_INSTANT`- Enable/disable instant App-Open-Ad.
 - `OPEN_AD_INSTANT_TIME`- Time window to show instant App-Open-Ad.
 - `OPEN_AD_ENABLE`- Enable/disable App-Open-Ad completely.
-- `DISABLE_ALL_ADS`- Kill switch: set to `true` in Remote Config to stop all ads (splash, inter, reward, app open, native, banner) without an app update. Default `false`.
+- `DISABLE_ALL_ADS`- Kill switch: set to `true` in Remote Config to stop all ads (splash, inter, reward, app open, native, banner, swipeable interstitial, picture-in-picture, squeezeback) without an app update. Default `false`.
 
 ```kotlin
 AdKit.init(
@@ -197,6 +197,15 @@ AdKit.init(
     ),
 	mapOfRewardIds = mapOf(
        "reward_id" to getString(com.plantcare.ai.plant.framework.R.string.chat_reward_id),
+    ),
+    mapOfSwipeableInterIds = mapOf( // optional, see Swipeable Interstitial Ads
+        "feed_swipeable" to "ca-app-pub-3940256099942544/3763914985",
+    ),
+    mapOfPipAdIds = mapOf( // optional, see Picture-in-Picture Ads
+        "article_pip" to "ca-app-pub-3940256099942544/9657123429",
+    ),
+    mapOfSqueezebackAdIds = mapOf( // optional, see Squeezeback Ads
+        "home_squeezeback" to "ca-app-pub-3940256099942544/9983381271",
     ),
     defaultRemoteConfigBuilder = {
 
@@ -1023,6 +1032,247 @@ AdKit.interHelper.preLoadInter(
 ---
 
 
+# Swipeable Interstitial Ads
+
+A full-screen ad that is a **page of your own swipe feed** (a `VerticalPager` / `HorizontalPager`, or a `ViewPager2`), for example between short videos or cards. It is not shown with `show()`: the SDK gives a view that the library puts on your ad page, and the user swipes past it like any other page.
+
+> Swipeable interstitials are a limited-access (beta) format: you need a swipeable interstitial ad unit, which your AdMob account manager can enable. Use it only in full-screen paging feeds; for continuously scrolling lists use native or banner ads.
+
+### Add the ad unit IDs
+```kotlin
+AdKit.init(
+    // ...
+    mapOfSwipeableInterIds = mapOf(
+        "feed_swipeable" to "ca-app-pub-3940256099942544/3763914985" // test ID
+    ),
+    // ...
+)
+```
+
+### Remote Config Values
+- `{$placementkey}_isAdEnable`
+- `{$placementkey}_isScreenHold` - `true` (default) accepts ads with a screen hold up to `maxScreenHold`; `false` turns screen holds off (same as `maxScreenHold` = `0`) without changing the maximum.
+- `{$placementkey}_maxScreenHold` - longest screen hold in seconds the app accepts (`0` = no hold). This is only a maximum: Google may serve an ad with a shorter hold or none. A hold lets more demand compete but the user can't swipe away during it.
+- `PRELOAD_BUFFER_SIZE_SWIPEABLE` - ads the SDK preloader keeps ready per ad unit (else `PRELOAD_BUFFER_SIZE`, else `1`).
+
+Swipeable interstitials use the Next Gen SDK Preloading API (`SwipeableInterstitialAdPreloader`): once started for an ad ID key, every ad unit of it keeps its buffer filled and the next ad loads as soon as one is used, so there is no `_loadNewAd` key for this format. The screen hold settings are read when preloading starts.
+
+### How to add in defaultRemoteConfigBuilder
+```kotlin
+swipeableInterstitial("feed_swipeable") {
+  enable(true)
+  screenHold(true)
+  maxScreenHold(5)
+}
+```
+
+### Jetpack Compose Support
+Put `AdKitSwipeableInterstitialView` on the ad pages of your pager. When the ad reports a screen hold, lock swiping for that long once the pager has settled on the page (never start it mid-swipe):
+```kotlin
+val config = SwipeableInterConfig(placementKey = "feed_swipeable", adIdKey = "feed_swipeable")
+val pagerState = rememberPagerState { pageCount }
+val holdByPage = remember { mutableStateMapOf<Int, Int>() }
+var scrollLocked by remember { mutableStateOf(false) }
+
+// Have an ad ready before the user reaches the first ad page
+LaunchedEffect(Unit) { AdKit.swipeableInterHelper.preload(config) }
+
+val hold = holdByPage[pagerState.settledPage] ?: 0
+LaunchedEffect(pagerState.settledPage, hold) {
+    if (hold > 0) {
+        scrollLocked = true
+        try { delay(hold * 1000L) } finally { scrollLocked = false }
+    }
+}
+
+VerticalPager(
+    state = pagerState,
+    userScrollEnabled = !scrollLocked,
+    beyondViewportPageCount = 1 // the next ad page gets its ad before it is reached
+) { page ->
+    if (isAdPage(page)) {
+        AdKitSwipeableInterstitialView(
+            swipeableInterConfig = config,
+            adCallBack = object : AdCallBack {
+                override fun onAdFailed(reason: String) { /* skip / remove this ad page */ }
+                override fun onAdShow() {}
+                override fun onAdClick() {}
+            },
+            onAdReady = { holdSeconds -> holdByPage[page] = holdSeconds }
+        )
+    } else {
+        ContentPage(page)
+    }
+}
+```
+The ad is destroyed when its page leaves composition. The preloader loads the next ad as soon as one is taken from it.
+
+### XML Support
+Use `AdKitSwipeableInterstitialViewXml` as the root of the ad page layout in your `ViewPager2` adapter:
+```kotlin
+// onBindViewHolder
+holder.adView.loadAd(activity, config, adCallBack) { holdSeconds ->
+    // lock viewPager2.isUserInputEnabled for holdSeconds once this page is selected
+}
+
+// onViewRecycled / screen destroyed
+holder.adView.destroyAd()
+```
+With `ViewPager2`, set `(viewPager.getChildAt(0) as RecyclerView).overScrollMode = View.OVER_SCROLL_NEVER` to avoid black flashes from video ads.
+
+### Preload
+```kotlin
+AdKit.swipeableInterHelper.preload(config)  // starts the SDK preloader (no-op if already preloading)
+AdKit.swipeableInterHelper.hasAd(config)    // true when an ad can be shown right away
+AdKit.swipeableInterHelper.destroyReadyAds() // stops swipeable preloading and destroys ads not shown yet
+```
+
+---
+
+
+# Picture-in-Picture Ads
+
+A small floating ad window that the SDK draws over your content (articles, feeds, gameplay). The user can drag it to another corner or close it with its X. Only one picture-in-picture ad is on screen at a time: showing a new one hides the one already showing.
+
+> Picture-in-picture is a beta format of the GMA Next-Gen SDK. Test with the ad unit `ca-app-pub-3940256099942544/9657123429`.
+>
+> The Preloading API has no picture-in-picture preloader, so this format is loaded directly (not through `AdKitPreloader`): use `preload()` or `{$adIdKey}_loadNewAd` to have an ad ready.
+
+### Add the ad unit IDs
+```kotlin
+AdKit.init(
+    // ...
+    mapOfPipAdIds = mapOf(
+        "article_pip" to "ca-app-pub-3940256099942544/9657123429" // test ID
+    ),
+    // ...
+)
+```
+
+### Remote Config Values
+- `{$placementkey}_isAdEnable`
+- `{$placementkey}_pipPosition` - optional corner override: `DEFAULT`, `BOTTOM_RIGHT`, `BOTTOM_LEFT`, `TOP_LEFT`, `TOP_RIGHT`. When missing or invalid, `PipAdConfig.position` is used. `DEFAULT` is bottom right the first time, then the corner the user last moved it to.
+- `{$adIdKey}_loadNewAd` - when `true`, the next ad is loaded in the background once the shown ad is hidden or closed. When `false` (default), `show()` loads an ad when none is ready.
+
+### How to add in defaultRemoteConfigBuilder
+```kotlin
+pictureInPicture("article_pip") {
+  enable(true)
+  // position(PipAdPosition.BOTTOM_LEFT) // only to override PipAdConfig.position from Remote Config
+}
+```
+
+### Scope
+`PipAdConfig(placementKey, adIdKey, position, scope)`:
+- `PipAdScope.SCREEN` (default) - the ad belongs to the screen it was shown on and is hidden when that screen is closed.
+- `PipAdScope.APPLICATION` - the ad stays while the user moves between screens, until `hide()` or the user closes it.
+
+### Jetpack Compose Support
+`AdKitPictureInPictureAd` shows the ad while it is in composition; it draws nothing itself. With `SCREEN` scope the ad is hidden when the composable leaves composition (e.g. the user navigates away):
+```kotlin
+val config = PipAdConfig(placementKey = "article_pip", position = PipAdPosition.BOTTOM_RIGHT)
+
+AdKitPictureInPictureAd(
+    pipAdConfig = config,
+    adCallBack = object : AdCallBack {
+        override fun onAdFailed(reason: String) {}
+        override fun onAdShow() {}
+        override fun onAdClick() {}
+    },
+    onAdHidden = { /* hidden, or closed by the user */ }
+)
+```
+
+### Show / hide anywhere (XML or Compose)
+```kotlin
+AdKit.pipAdHelper.show(activity, config, adCallBack) { /* onAdHidden */ }
+AdKit.pipAdHelper.hide()          // hide whatever picture-in-picture ad is showing
+AdKit.pipAdHelper.hide(config)    // hide only if it belongs to this placement
+AdKit.pipAdHelper.isShowing       // true while one is on screen
+```
+`show()` shows a ready ad right away, otherwise it loads one and shows it once loaded (unless `hide()` was called or the activity was closed first). With `SCREEN` scope the ad is also hidden when its activity is destroyed.
+
+### Preload
+```kotlin
+AdKit.pipAdHelper.preload(config) // loads one ad if none is ready
+AdKit.pipAdHelper.hasAd(config)   // true when an ad can be shown right away
+```
+Ready ads expire after 1 hour.
+
+---
+
+
+# Squeezeback Ads
+
+The SDK shrinks your app content into a smaller view and shows a native ad in the space around it, so the user can keep using the app while the ad is visible. The user can close it with its X. Only one squeezeback ad is on screen at a time: showing a new one hides the one already showing.
+
+> Squeezeback is a beta format of the GMA Next-Gen SDK (1.7.0+) and uses a **native** ad unit. Test with `ca-app-pub-3940256099942544/9983381271`. It is **portrait only**: `show()` fails in landscape, and rotating to landscape hides the ad. A hidden or dismissed ad can't be shown again; the library destroys it.
+>
+> The Preloading API has no squeezeback preloader, so this format is loaded directly (not through `AdKitPreloader`): use `preload()` or `{$adIdKey}_loadNewAd` to have an ad ready.
+
+### Add the ad unit IDs
+```kotlin
+AdKit.init(
+    // ...
+    mapOfSqueezebackAdIds = mapOf(
+        "home_squeezeback" to "ca-app-pub-3940256099942544/9983381271" // native test ID
+    ),
+    // ...
+)
+```
+
+### Remote Config Values
+- `{$placementkey}_isAdEnable`
+- `{$adIdKey}_loadNewAd` - when `true`, the next ad is loaded in the background once the shown ad is hidden or closed. When `false` (default), `show()` loads an ad when none is ready.
+
+### How to add in defaultRemoteConfigBuilder
+```kotlin
+squeezeback("home_squeezeback") {
+  enable(true)
+}
+```
+
+### Config and scope
+`SqueezebackAdConfig(placementKey, adIdKey, fallbackBackgroundColor, scope)`:
+- `fallbackBackgroundColor` - color behind the shrunk app content and the ad (`null` = SDK default, dark gray).
+- `SqueezebackAdScope.SCREEN` (default) - the ad belongs to the screen it was shown on and is hidden when that screen is closed.
+- `SqueezebackAdScope.APPLICATION` - the ad stays while the user moves between screens (the SDK's own behaviour), until `hide()` or the user closes it.
+
+### Jetpack Compose Support
+`AdKitSqueezebackAd` shows the ad while it is in composition; it draws nothing itself. With `SCREEN` scope the ad is hidden when the composable leaves composition:
+```kotlin
+val config = SqueezebackAdConfig(placementKey = "home_squeezeback")
+
+AdKitSqueezebackAd(
+    squeezebackAdConfig = config,
+    adCallBack = object : AdCallBack {
+        override fun onAdFailed(reason: String) {}
+        override fun onAdShow() {}
+        override fun onAdClick() {}
+    },
+    onAdHidden = { /* hidden, or closed by the user */ }
+)
+```
+
+### Show / hide anywhere (XML or Compose)
+```kotlin
+AdKit.squeezebackAdHelper.show(activity, config, adCallBack) { /* onAdHidden */ }
+AdKit.squeezebackAdHelper.hide()          // hide whatever squeezeback ad is showing
+AdKit.squeezebackAdHelper.hide(config)    // hide only if it belongs to this placement
+AdKit.squeezebackAdHelper.isShowing       // true while one is on screen
+```
+`show()` shows a ready ad right away, otherwise it loads one and shows it once loaded (unless `hide()` was called, the activity was closed, or it is in landscape by then). While a placement is still waiting for its ad, more `show()` calls for it are ignored (no second request).
+
+### Preload
+```kotlin
+AdKit.squeezebackAdHelper.preload(config) // loads one ad if none is ready
+AdKit.squeezebackAdHelper.hasAd(config)   // true when an ad can be shown right away
+```
+Ready ads expire after 1 hour.
+
+---
+
+
 # Rewarded Ads
 
 ### Remote Config Values
@@ -1223,10 +1473,10 @@ You can change ad unit IDs from Firebase Remote Config without releasing an app 
 
 | Ad | Remote Config key | Example |
 |---|---|---|
-| Interstitial, Rewarded, Native, Banner | `{adIdKey}_adId` | `inter_common_adId`, `home_native_adId`, `home_banner_adId` |
+| Interstitial, Rewarded, Native, Banner, Swipeable Interstitial, Picture-in-Picture, Squeezeback | `{adIdKey}_adId` | `inter_common_adId`, `home_native_adId`, `home_banner_adId` |
 | App Open | `OPEN_AD_ID` | `OPEN_AD_ID` |
 
-`{adIdKey}` is the same key you used in `mapOfInterIds`, `mapOfRewardIds`, `mapOfNativeIds` or `mapOfBannerIds`.
+`{adIdKey}` is the same key you used in `mapOfInterIds`, `mapOfRewardIds`, `mapOfNativeIds`, `mapOfBannerIds`, `mapOfSwipeableInterIds`, `mapOfPipAdIds` or `mapOfSqueezebackAdIds`.
 
 The value can be:
 - A single ID: `ca-app-pub-xxxxxxxx/1111111111`
