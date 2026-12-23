@@ -1,10 +1,10 @@
 [versions]
-agp = "9.4.1"
-kotlin = "2.4.20"
+agp = "9.5.3"
+kotlin = "2.5.0"
 coreKtx = "1.19.1"
-lifecycleRuntimeKtx = "2.11.0"
+lifecycleRuntimeKtx = "2.11.1"
 activityCompose = "1.13.0"
-composeBom = "2026.09.00"
+composeBom = "2026.12.00"
 appcompat = "1.8.0"
 material = "1.14.0"
 activity = "1.13.0"
@@ -13,7 +13,7 @@ navigationCompose = "2.10.2"
 sdpCompose = "1.0.7"
 
 
-gmsServiceVersion = "4.5.0"
+gmsServiceVersion = "4.6.0"
 firebaseCrashlyticsVersion = "3.0.8"
 firebasePerfVersion = "2.0.2"
 

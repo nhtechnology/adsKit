@@ -17,41 +17,41 @@ To integrate the Monetization Kit into your project, include the following in yo
 dependencies {
 
     // Standard SDK 
-    implementation("com.github.nhtechnology:adsKit:4.0.14.1")
+    implementation("com.github.nhtechnology:adsKit:4.0.17.1")
 
     // Standard SDK + Mediation Adapters
-    implementation("com.github.nhtechnology:adsKit:4.0.14.1-adapter")
+    implementation("com.github.nhtechnology:adsKit:4.0.17.1-adapter")
 
     // RevenueCat Support
-    implementation("com.github.nhtechnology:adsKit:4.0.14.1-rc")
+    implementation("com.github.nhtechnology:adsKit:4.0.17.1-rc")
 
     // RevenueCat + Mediation Adapters
-    implementation("com.github.nhtechnology:adsKit:4.0.14.1-rc-adapter")
+    implementation("com.github.nhtechnology:adsKit:4.0.17.1-rc-adapter")
 
 
     // Next Gen SDK
-    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng")
+    implementation("com.github.nhtechnology:adsKit:1.0.25.1-ng")
 
     // Next Gen SDK + Mediation
-    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-adapter")
+    implementation("com.github.nhtechnology:adsKit:1.0.25.1-ng-adapter")
 
     // RevenueCat Support
-    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-rc")
+    implementation("com.github.nhtechnology:adsKit:1.0.25.1-ng-rc")
 
     // RevenueCat + Mediation Adapters
-    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-rc-adapter")
+    implementation("com.github.nhtechnology:adsKit:1.0.25.1-ng-rc-adapter")
 
     // Next Gen SDK + Preloading API (interstitial, rewarded, app open)
-    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-pl")
+    implementation("com.github.nhtechnology:adsKit:1.0.25.1-ng-pl")
 
     // Next Gen SDK + Preloading API + Mediation
-    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-pl-adapter")
+    implementation("com.github.nhtechnology:adsKit:1.0.25.1-ng-pl-adapter")
 
     // Next Gen SDK + Preloading API + RevenueCat Support
-    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-pl-rc")
+    implementation("com.github.nhtechnology:adsKit:1.0.25.1-ng-pl-rc")
 
     // Next Gen SDK + Preloading API + RevenueCat + Mediation Adapters
-    implementation("com.github.nhtechnology:adsKit:1.0.20.1-ng-pl-rc-adapter")
+    implementation("com.github.nhtechnology:adsKit:1.0.25.1-ng-pl-rc-adapter")
 
 }
 ```
@@ -75,24 +75,22 @@ dependencyResolutionManagement {
 
 ## Mediation SDK
 
-If you are using any mediation version:
+If you are using a mediation version:
 
 * `-adapter`
 * `-rc-adapter`
 * `-ng-adapter`
 * `-ng-rc-adapter`
+* `-ng-pl-adapter`
+* `-ng-pl-rc-adapter`
 
 then add the following repositories in your `settings.gradle`:
 
-```kotlin id="g2f1y2"
+```kotlin
 dependencyResolutionManagement {
     repositories {
 
         maven { url = uri("https://www.jitpack.io") }
-
-        maven {
-            url = uri("https://repo.premiumads.net/artifactory/mobile-ads-sdk/")
-        }
 
         maven {
             url = uri("https://dl-maven-android.mintegral.com/repository/mbridge_android_sdk_oversea")
@@ -106,6 +104,7 @@ dependencyResolutionManagement {
 ```
 
 > These additional repositories are required only for mediation network adapters.
+> The `repo.premiumads.net` repository is no longer needed; remove it if you added it for an older version.
 
 ---
 
@@ -115,7 +114,7 @@ Define the required plugins in your `.toml` file:
 
 ```toml id="k1brlw"
 [plugins]
-gmsServiceVersion = "4.5.0"
+gmsServiceVersion = "4.6.0"
 firebaseCrashlyticsVersion = "3.0.8"
 firebasePerfVersion = "2.0.2"
 
@@ -155,7 +154,8 @@ plugins {
 * Meta
 * Mintegral
 * Inmobi
-
+* Bigo
+* DT Exchange (Fyber)
 
 # SDK Initialization
 

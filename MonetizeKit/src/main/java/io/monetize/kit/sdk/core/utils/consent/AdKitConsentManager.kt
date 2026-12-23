@@ -4,10 +4,9 @@ package io.monetize.kit.sdk.core.utils.consent
 import android.app.Activity
 import android.app.Application
 import android.content.Context
-import android.os.Bundle
-import com.google.ads.mediation.admob.AdMobAdapter
+import android.util.Log
+import com.fyber.inneractive.sdk.external.InneractiveAdManager
 import com.google.ads.mediation.pangle.PangleMediationAdapter
-import com.google.android.gms.ads.AdRequest
 import com.google.android.ump.ConsentDebugSettings
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
@@ -21,13 +20,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-import net.premiumads.sdk.admob.PremiumBannerAd
-import net.premiumads.sdk.admob.PremiumInterstitialAd
-import net.premiumads.sdk.admob.PremiumRewardedAd
+import sg.bigo.ads.BigoAdSdk
+import sg.bigo.ads.ConsentOptions
 
 
 class AdKitConsentManager private constructor(
-    context: Context,
+    private val context: Context,
     private val isDebug: Boolean
 ) {
     private val coroutineScope by lazy {
@@ -71,7 +69,7 @@ class AdKitConsentManager private constructor(
             val params: ConsentRequestParameters = if (isDebug) {
                 val debugSettings = ConsentDebugSettings.Builder(activity)
                     .setDebugGeography(ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA)
-                    .addTestDeviceHashedId("F6A02AFF47CB6BB7BF2AF64A8CC1D411").build()
+                    .addTestDeviceHashedId("D97E2BEE2805D0B18F4DDBF407B7B23F").build()
                 ConsentRequestParameters.Builder().setConsentDebugSettings(debugSettings).build()
             } else {
                 ConsentRequestParameters.Builder().build()
@@ -95,30 +93,38 @@ class AdKitConsentManager private constructor(
         }
     }
 
+    // canRequestAds is true even when an EEA user declines, so read the actual
+    // TCF purpose 1 (store/access information) consent written by UMP
+    private fun hasGdprConsent(): Boolean {
+        val prefs = context.getSharedPreferences(
+            "${context.packageName}_preferences",
+            Context.MODE_PRIVATE
+        )
+        val gdprApplies = prefs.getInt("IABTCF_gdprApplies", 0) == 1
+        if (!gdprApplies) return true
+        return prefs.getString("IABTCF_PurposeConsents", "")?.firstOrNull() == '1'
+    }
+
     fun onConsent(activity: Activity){
         try {
+            val hasConsent = hasGdprConsent()
             MBridgeSDKFactory.getMBridgeSDK().apply {
                 setConsentStatus(
                     activity,
-                    if (canRequestAds) {
+                    if (hasConsent) {
                         MBridgeConstans.IS_SWITCH_ON
                     } else {
                         MBridgeConstans.IS_SWITCH_OFF
                     }
                 )
             }
-//            PangleMediationAdapter.setGDPRConsent(if (canRequestAds) 1 else 0)
-            PangleMediationAdapter.setPAConsent(if (canRequestAds) 1 else 0)
-            VunglePrivacySettings.setGDPRStatus(canRequestAds, "v1.0.0")
-            VunglePrivacySettings.setCCPAStatus(canRequestAds)
-
-            val builder = AdRequest.Builder()
-            val extras = Bundle()
-            extras.putString("npa", "1")
-            builder.addNetworkExtrasBundle(AdMobAdapter::class.java, extras)
-            builder.addNetworkExtrasBundle(PremiumBannerAd::class.java, extras)
-            builder.addNetworkExtrasBundle(PremiumInterstitialAd::class.java, extras)
-            builder.addNetworkExtrasBundle(PremiumRewardedAd::class.java, extras)
+//            PangleMediationAdapter.setGDPRConsent(if (hasConsent) 1 else 0)
+            PangleMediationAdapter.setPAConsent(if (hasConsent) 1 else 0)
+            VunglePrivacySettings.setGDPRStatus(hasConsent, "v1.0.0")
+            VunglePrivacySettings.setCCPAStatus(hasConsent)
+            BigoAdSdk.setUserConsent(context, ConsentOptions.GDPR, hasConsent)
+            BigoAdSdk.setUserConsent(context, ConsentOptions.CCPA, hasConsent)
+            InneractiveAdManager.setUSPrivacyString(if (hasConsent) "1YNN" else "1YYN")
 
             callConsent()
         } catch (e: Exception){
