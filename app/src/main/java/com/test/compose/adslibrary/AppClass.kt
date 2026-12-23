@@ -15,7 +15,7 @@ import io.monetize.kit.sdk.core.utils.init.AdKit
 
 var LIFE_TIME_ID = "one_time"
 var REMOVE_ADS_ID = "remove_ads"
-var FEATURE_1 = "unlockphotos"
+var FEATURE_1 = "weekly_plan_id"
 var FEATURE_2 = "duplicate_scan"
 var FEATURE_3 = "unlockall"
 

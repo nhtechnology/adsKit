@@ -8,7 +8,11 @@ plugins {
 
 android {
     namespace = "io.monetize.kit.sdk"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         minSdk = 24
@@ -55,7 +59,7 @@ androidComponents {
 }
 
 group = "com.github.nhtechnology"
-version = "4.0.14.1"
+version = "4.0.17.1"
 
 
 afterEvaluate {
@@ -65,7 +69,7 @@ afterEvaluate {
                 from(components["release"])
                 groupId = "com.github.nhtechnology"
                 artifactId = "MonetizeKit"
-                version = "4.0.14.1"
+                version = "4.0.17.1"
             }
         }
     }
@@ -77,7 +81,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.activity:activity-compose:1.13.0")
-    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
@@ -93,7 +97,7 @@ dependencies {
     implementation("network.chaintech:sdp-ssp-compose-multiplatform:1.0.7")
 
 
-    val lifecycle = "2.11.0"
+    val lifecycle = "2.11.1"
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:$lifecycle")
     implementation("androidx.lifecycle:lifecycle-process:$lifecycle")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycle")
@@ -106,7 +110,7 @@ dependencies {
     implementation("com.google.firebase:firebase-config")
     implementation("com.google.firebase:firebase-perf")
 
-    implementation("com.android.billingclient:billing-ktx:9.1.0")
+    implementation("com.android.billingclient:billing-ktx:9.2.1")
     implementation("com.google.android.play:review-ktx:2.0.2")
 
     implementation("com.appsflyer:af-android-sdk:7.0.0")

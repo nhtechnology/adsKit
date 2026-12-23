@@ -9,11 +9,15 @@ plugins {
 
 android {
     namespace = "com.test.compose.adslibrary"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
 //        applicationId = "com.example.gpsapp"
-        applicationId = "com.example.gpsapp"
+        applicationId = "phonecleaner.junkfiles.cleaner"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
