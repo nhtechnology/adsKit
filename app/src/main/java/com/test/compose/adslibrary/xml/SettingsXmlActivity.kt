@@ -21,7 +21,12 @@ class SettingsXmlActivity : BaseXmlActivity() {
         setContentView(binding.root)
         binding.root.setupEdgeToEdge()
 
-        binding.btnSettings.isVisible = false
+        // Same layout as the main XML screen: keep the header and banner, drop the menu
+        binding.tvTitle.text = "Settings"
+        binding.tvSubtitle.text = "Banner ad demo"
+        binding.tvSectionMenu.isVisible = false
+        binding.menuCard.isVisible = false
+        binding.tvSectionAd.isVisible = false
 
         binding.adFrame.loadBanner(
             this,
