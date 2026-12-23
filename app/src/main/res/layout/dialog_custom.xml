@@ -2,57 +2,75 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/white"
+    android:background="@drawable/bg_xml_dialog"
     android:orientation="vertical"
-    android:padding="24dp">
-
-    <io.monetize.kit.sdk.presentation.ui.banner.AdKitBannerAdViewXml
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:id="@+id/banner_ad"/>
-
-    <io.monetize.kit.sdk.presentation.ui.native_ad.AdKitNativeAdViewXml
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:id="@+id/native_ad"/>
+    android:paddingTop="22dp"
+    android:paddingBottom="16dp">
 
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Delete item?"
+        android:paddingHorizontal="20dp"
+        android:text="Exit App?"
+        android:textColor="#1F2047"
         android:textSize="20sp"
-        android:textStyle="bold"
-        android:textColor="@android:color/black" />
+        android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tvMessage"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Are you sure you want to continue?"
-        android:textSize="15sp"
-        android:layout_marginTop="10dp"
-        android:textColor="@android:color/darker_gray" />
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="14dp"
+        android:paddingHorizontal="20dp"
+        android:text="Are you sure you want to leave?"
+        android:textColor="#6B6F9A"
+        android:textSize="14sp" />
+
+    <io.monetize.kit.sdk.presentation.ui.banner.AdKitBannerAdViewXml
+        android:id="@+id/banner_ad"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <io.monetize.kit.sdk.presentation.ui.native_ad.AdKitNativeAdViewXml
+        android:id="@+id/native_ad"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="end"
+        android:layout_marginTop="16dp"
         android:orientation="horizontal"
-        android:layout_marginTop="24dp">
+        android:paddingHorizontal="16dp">
 
         <Button
             android:id="@+id/btnCancel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Cancel" />
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_xml_btn_outline"
+            android:fontFamily="sans-serif-medium"
+            android:stateListAnimator="@null"
+            android:text="Stay"
+            android:textAllCaps="false"
+            android:textColor="#5B5FEF"
+            android:textSize="15sp" />
 
         <Button
             android:id="@+id/btnOk"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="OK"
-            android:layout_marginStart="8dp" />
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_xml_btn_primary"
+            android:fontFamily="sans-serif-medium"
+            android:stateListAnimator="@null"
+            android:text="Exit"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp" />
 
     </LinearLayout>
 
