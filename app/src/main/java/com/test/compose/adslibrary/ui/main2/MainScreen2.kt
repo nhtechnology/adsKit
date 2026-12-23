@@ -2,8 +2,8 @@ package com.test.compose.adslibrary.ui.main2
 
 import android.util.Log
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,10 +20,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.test.compose.adslibrary.ui.common.DemoColors
+import com.test.compose.adslibrary.ui.common.DemoScreen
+import com.test.compose.adslibrary.ui.common.DemoSectionTitle
 import io.monetize.kit.sdk.core.utils.adtype.NativeControllerConfig
 import io.monetize.kit.sdk.core.utils.callbacks.AdCallBack
 import io.monetize.kit.sdk.presentation.ui.native_ad.AdKitNativeAdView
@@ -35,79 +37,57 @@ fun MainScreen2() {
 
     var screenType by remember { mutableIntStateOf(1) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFFF4F6FF),
-                        Color(0xFFE9ECFF)
-                    )
-                )
-            )
+    DemoScreen(
+        title = "Main Screen 2",
+        subtitle = "Swap the native layout in place",
+        scrollable = false
     ) {
-
-        // TOP SWITCH
-        Row(modifier = Modifier.fillMaxWidth()) {
-
-            ToggleButton(
-                text = "Screen 1",
-                selected = screenType == 1,
-                modifier = Modifier.weight(1f)
-            ) {
-                screenType = 1
-            }
-
-            ToggleButton(
-                text = "Screen 2",
-                selected = screenType == 2,
-                modifier = Modifier.weight(1f)
-            ) {
-                screenType = 2
-            }
+        // Segmented switch
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(50))
+                .background(Color.White)
+                .padding(4.dp)
+        ) {
+            Segment("Large native", screenType == 1, Modifier.weight(1f)) { screenType = 1 }
+            Segment("Small native", screenType == 2, Modifier.weight(1f)) { screenType = 2 }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(24.dp))
+        DemoSectionTitle(if (screenType == 1) "large_native" else "small_native")
 
-        // CONTENT
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.TopCenter
         ) {
-
             Screen1(screenType = screenType)
         }
     }
 }
 
 @Composable
-fun ToggleButton(
+private fun Segment(
     text: String,
     selected: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-
-    Button(
-        onClick = onClick,
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier
-            .padding(6.dp),
-        shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (selected)
-                Color(0xFF5B5FEF)
-            else
-                Color(0xFFE0E3FF)
-        )
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) DemoColors.Indigo else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(vertical = 12.dp)
     ) {
-
         Text(
             text = text,
-            color = if (selected) Color.White else Color(0xFF2E2F6E),
-            fontWeight = FontWeight.Bold
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (selected) Color.White else DemoColors.Muted
         )
     }
 }
@@ -119,7 +99,7 @@ fun Screen1(
 
     Box(
         modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.TopCenter
     ) {
 
         LaunchedEffect(screenType) {
