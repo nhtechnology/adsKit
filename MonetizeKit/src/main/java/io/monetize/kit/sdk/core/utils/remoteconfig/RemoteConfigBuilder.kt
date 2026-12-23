@@ -2,6 +2,7 @@ package io.monetize.kit.sdk.core.utils.remoteconfig
 
 import io.monetize.kit.sdk.core.utils.adtype.BannerAdType
 import io.monetize.kit.sdk.core.utils.adtype.NativeAdType
+import io.monetize.kit.sdk.core.utils.adtype.PipAdPosition
 
 class RemoteConfigBuilder private constructor() {
     val configMap = mutableMapOf<String, Any>()
@@ -63,6 +64,10 @@ class RemoteConfigBuilder private constructor() {
                             appendLine("$key = $value  (allowed: ${BannerAdType.entries.joinToString()})")
                         }
 
+                        key.contains("_pipPosition") -> {
+                            appendLine("$key = $value  (allowed: ${PipAdPosition.entries.joinToString()})")
+                        }
+
                         key.contains("_isAdEnable") -> {
                             appendLine("$key = $value")
                         }
@@ -85,6 +90,9 @@ class RemoteConfigBuilder private constructor() {
         private const val SECTION_NATIVE = "NATIVE ADS"
         private const val SECTION_BANNER = "BANNER ADS"
         private const val SECTION_FULL_SCREEN = "INTERSTITIAL / REWARDED ADS"
+        private const val SECTION_SWIPEABLE = "SWIPEABLE INTERSTITIAL ADS"
+        private const val SECTION_PIP = "PICTURE-IN-PICTURE ADS"
+        private const val SECTION_SQUEEZEBACK = "SQUEEZEBACK ADS"
 
         @Volatile
         private var instance: RemoteConfigBuilder? = null
@@ -164,6 +172,61 @@ class RemoteConfigBuilder private constructor() {
 
         fun instantReward(value: Boolean) {
             configMap["${placementKey}_isRewardInstant"] = value
+        }
+    }
+
+    fun swipeableInterstitial(placementKey: String, block: SwipeableInterConfigBuilder.() -> Unit) {
+        inSection(SECTION_SWIPEABLE) { SwipeableInterConfigBuilder(placementKey, configMap).apply(block) }
+    }
+
+    class SwipeableInterConfigBuilder(
+        private val placementKey: String,
+        private val configMap: MutableMap<String, Any>
+    ) {
+        fun enable(value: Boolean) {
+            configMap["${placementKey}_isAdEnable"] = value
+        }
+
+        // Longest screen hold (seconds) the app accepts; 0 = no hold
+        fun maxScreenHold(seconds: Int) {
+            configMap["${placementKey}_maxScreenHold"] = seconds.toLong()
+        }
+
+
+        // Whether ads with a screen hold are accepted at all; false = no hold, whatever maxScreenHold is
+        fun screenHold(value: Boolean) {
+            configMap["${placementKey}_isScreenHold"] = value
+        }
+    }
+
+    fun pictureInPicture(placementKey: String, block: PipAdConfigBuilder.() -> Unit) {
+        inSection(SECTION_PIP) { PipAdConfigBuilder(placementKey, configMap).apply(block) }
+    }
+
+    class PipAdConfigBuilder(
+        private val placementKey: String,
+        private val configMap: MutableMap<String, Any>
+    ) {
+        fun enable(value: Boolean) {
+            configMap["${placementKey}_isAdEnable"] = value
+        }
+
+        // Corner the floating ad starts in; overrides PipAdConfig.position
+        fun position(value: PipAdPosition) {
+            configMap["${placementKey}_pipPosition"] = value.name
+        }
+    }
+
+    fun squeezeback(placementKey: String, block: SqueezebackAdConfigBuilder.() -> Unit) {
+        inSection(SECTION_SQUEEZEBACK) { SqueezebackAdConfigBuilder(placementKey, configMap).apply(block) }
+    }
+
+    class SqueezebackAdConfigBuilder(
+        private val placementKey: String,
+        private val configMap: MutableMap<String, Any>
+    ) {
+        fun enable(value: Boolean) {
+            configMap["${placementKey}_isAdEnable"] = value
         }
     }
 
