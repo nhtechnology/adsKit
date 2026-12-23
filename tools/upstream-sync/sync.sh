@@ -32,6 +32,11 @@ git worktree add -q --detach "$wt" "$base"
 cd "$wt"
 git read-tree -u --reset "usman/$b"
 
+# Files that exist only in this repo: keep them from <base-ref>
+for p in tools/upstream-sync CLAUDE.md; do
+  if git cat-file -e "$base:$p" 2>/dev/null; then git checkout -q "$base" -- "$p"; fi
+done
+
 sed -i -E 's#https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec#'"$NH_URL"'#' \
   MonetizeKit/src/main/java/io/monetize/kit/sdk/core/utils/license/AdKitLicenseManager.kt
 sed -i -E 's/com\.github\.Usman228811/com.github.nhtechnology/g; s/^(\s*version = ")([0-9]+\.[0-9]+\.[0-9]+)/\1\2.1/' \
@@ -40,7 +45,7 @@ sed -i -E 's/usman228811@gmail\.com/nh.technlogy@gmail.com/g; s/com\.github\.Usm
   README.md
 git show "origin/master:LICENSE" > LICENSE
 
-if git grep -n -i "Usman228811\|montization-kit\|usman228811@\|AKfycbzzqX\|Usman Khan" -- . ; then
+if git grep -n -i "Usman228811\|montization-kit\|usman228811@\|AKfycbzzqX\|Usman Khan" -- . ":!tools/upstream-sync" ; then
   echo "Leftover upstream branding in $b, nothing committed"
   cd "$repo"; git worktree remove --force "$wt"
   exit 1
