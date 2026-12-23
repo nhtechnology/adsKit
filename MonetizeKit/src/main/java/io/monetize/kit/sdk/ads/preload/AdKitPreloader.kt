@@ -17,6 +17,8 @@ import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdPreloader
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdPreloader
+import com.google.android.libraries.ads.mobile.sdk.swipeableinterstitial.SwipeableInterstitialAd
+import com.google.android.libraries.ads.mobile.sdk.swipeableinterstitial.SwipeableInterstitialAdPreloader
 import io.monetize.kit.sdk.core.utils.firebaseLong
 import java.util.concurrent.ConcurrentHashMap
 
@@ -27,11 +29,14 @@ internal enum class PreloadFormat(val bufferKey: String, val expiryMillis: Long)
     INTERSTITIAL("PRELOAD_BUFFER_SIZE_INTER", HOUR),
     REWARDED("PRELOAD_BUFFER_SIZE_REWARDED", HOUR),
     APP_OPEN("PRELOAD_BUFFER_SIZE_APP_OPEN", 4 * HOUR),
+
+    // Google gives no expiry for this format; the interstitial one is used
+    SWIPEABLE_INTER("PRELOAD_BUFFER_SIZE_SWIPEABLE", HOUR),
 }
 
 /**
- * Next-gen SDK Preloading API for the full-screen formats: interstitial, rewarded and app open. Once started for an ad unit, the SDK keeps a
- * buffer of loaded ads for it and loads a new one after each poll, retrying on its own after failures.
+ * Next-gen SDK Preloading API for the full-screen formats: interstitial, rewarded, app open and swipeable interstitial. Once started for an
+ * ad unit, the SDK keeps a buffer of loaded ads for it and loads a new one after each poll, retrying on its own after failures.
  *
  * The preload ID is the ad unit ID, so each unit of an ad ID key's rotation has its own buffer.
  * SDK callbacks arrive on a background thread; everything this reports is posted to the main thread.
@@ -104,14 +109,22 @@ internal object AdKitPreloader : DefaultLifecycleObserver {
             ?: firebaseLong("PRELOAD_BUFFER_SIZE", 0).toInt().takeIf { it > 0 }
             ?: 1
 
-    private fun configuration(format: PreloadFormat, adUnitId: String) =
-        PreloadConfiguration(AdRequest.Builder(adUnitId).build(), bufferSize(format))
+    // Format-specific requests (the swipeable one carries the max screen hold), kept for restarts after the background
+    private val requests = ConcurrentHashMap<Key, AdRequest>()
 
-    /** Starts preloading every ad unit that isn't preloading yet (in the background: once the app is back). */
-    fun start(format: PreloadFormat, adUnitIds: List<String>) {
+    private fun configuration(format: PreloadFormat, adUnitId: String) =
+        PreloadConfiguration(requests[Key(format, adUnitId)] ?: AdRequest.Builder(adUnitId).build(), bufferSize(format))
+
+    /**
+     * Starts preloading every ad unit that isn't preloading yet (in the background: once the app is back).
+     * [request] builds the ad request of an ad unit when the format needs its own (swipeable interstitial); it is used
+     * from the next start of that ad unit's preloader on.
+     */
+    fun start(format: PreloadFormat, adUnitIds: List<String>, request: ((adUnitId: String) -> AdRequest)? = null) {
         observeApp()
         adUnitIds.filter { it.isNotBlank() }.distinct().forEach { id ->
             val key = Key(format, id)
+            if (request != null) requests[key] = request(id)
             // Stays stopped while in the background, or while its kept ads are waiting to be used
             if (inBackground || held[key].orEmpty().isNotEmpty()) {
                 stopped += key
@@ -132,6 +145,7 @@ internal object AdKitPreloader : DefaultLifecycleObserver {
                 PreloadFormat.INTERSTITIAL -> InterstitialAdPreloader.start(id, configuration, callback)
                 PreloadFormat.REWARDED -> RewardedAdPreloader.start(id, configuration, callback)
                 PreloadFormat.APP_OPEN -> AppOpenAdPreloader.start(id, configuration, callback)
+                PreloadFormat.SWIPEABLE_INTER -> SwipeableInterstitialAdPreloader.start(id, configuration, callback)
             }
             Log.d(TAG, "$format start $id (buffer ${configuration.bufferSize}): $started")
         } catch (e: Exception) {
@@ -143,6 +157,7 @@ internal object AdKitPreloader : DefaultLifecycleObserver {
         PreloadFormat.INTERSTITIAL -> InterstitialAdPreloader.getConfiguration(adUnitId) != null
         PreloadFormat.REWARDED -> RewardedAdPreloader.getConfiguration(adUnitId) != null
         PreloadFormat.APP_OPEN -> AppOpenAdPreloader.getConfiguration(adUnitId) != null
+        PreloadFormat.SWIPEABLE_INTER -> SwipeableInterstitialAdPreloader.getConfiguration(adUnitId) != null
     }
 
     private fun numAvailable(format: PreloadFormat, adUnitId: String): Int = try {
@@ -150,6 +165,7 @@ internal object AdKitPreloader : DefaultLifecycleObserver {
             PreloadFormat.INTERSTITIAL -> InterstitialAdPreloader.getNumAdsAvailable(adUnitId)
             PreloadFormat.REWARDED -> RewardedAdPreloader.getNumAdsAvailable(adUnitId)
             PreloadFormat.APP_OPEN -> AppOpenAdPreloader.getNumAdsAvailable(adUnitId)
+            PreloadFormat.SWIPEABLE_INTER -> SwipeableInterstitialAdPreloader.getNumAdsAvailable(adUnitId)
         }
     } catch (_: Exception) {
         0
@@ -165,6 +181,16 @@ internal object AdKitPreloader : DefaultLifecycleObserver {
 
     fun pollRewarded(count: Int, nextId: () -> String?): Pair<String, RewardedAd>? =
         poll(count, nextId) { pollOne(PreloadFormat.REWARDED, it) { id -> RewardedAdPreloader.pollAd(id) } }
+
+    /** The ad unit ID, the swipeable interstitial ad and when it was loaded. */
+    fun pollSwipeable(count: Int, nextId: () -> String?): Triple<String, SwipeableInterstitialAd, Long>? {
+        repeat(count) {
+            val id = nextId()?.takeIf { it.isNotBlank() } ?: return null
+            pollOne(PreloadFormat.SWIPEABLE_INTER, id) { adUnitId -> SwipeableInterstitialAdPreloader.pollAd(adUnitId) }
+                ?.let { (ad, loadedAt) -> return Triple(id, ad, loadedAt) }
+        }
+        return null
+    }
 
     /** The app open ad and when it was loaded (for the 4-hour expiry check). */
     fun pollAppOpen(adUnitId: String): Pair<AppOpenAd, Long>? =
@@ -270,6 +296,7 @@ internal object AdKitPreloader : DefaultLifecycleObserver {
                                 PreloadFormat.INTERSTITIAL -> InterstitialAdPreloader.pollAd(adUnitId)
                                 PreloadFormat.REWARDED -> RewardedAdPreloader.pollAd(adUnitId)
                                 PreloadFormat.APP_OPEN -> AppOpenAdPreloader.pollAd(adUnitId)
+                                PreloadFormat.SWIPEABLE_INTER -> SwipeableInterstitialAdPreloader.pollAd(adUnitId)
                             }
                         } ?: return@repeat
                         kept.addLast(HeldAd(ad, loadedAt))
@@ -279,6 +306,7 @@ internal object AdKitPreloader : DefaultLifecycleObserver {
                         PreloadFormat.INTERSTITIAL -> InterstitialAdPreloader.destroy(id)
                         PreloadFormat.REWARDED -> RewardedAdPreloader.destroy(id)
                         PreloadFormat.APP_OPEN -> AppOpenAdPreloader.destroy(id)
+                        PreloadFormat.SWIPEABLE_INTER -> SwipeableInterstitialAdPreloader.destroy(id)
                     }
                     preloadTimes.remove(key)
                     stopped += key
@@ -305,9 +333,31 @@ internal object AdKitPreloader : DefaultLifecycleObserver {
             PreloadFormat.INTERSTITIAL -> InterstitialAdPreloader.getConfigurations().keys
             PreloadFormat.REWARDED -> RewardedAdPreloader.getConfigurations().keys
             PreloadFormat.APP_OPEN -> AppOpenAdPreloader.getConfigurations().keys
+            PreloadFormat.SWIPEABLE_INTER -> SwipeableInterstitialAdPreloader.getConfigurations().keys
         }.toSet()
     } catch (_: Exception) {
         emptySet()
+    }
+
+    /** Stops preloading [format] and drops its buffered and kept ads; the next [start] begins again. */
+    fun destroy(format: PreloadFormat) {
+        try {
+            when (format) {
+                PreloadFormat.INTERSTITIAL -> InterstitialAdPreloader.destroyAll()
+                PreloadFormat.REWARDED -> RewardedAdPreloader.destroyAll()
+                PreloadFormat.APP_OPEN -> AppOpenAdPreloader.destroyAll()
+                PreloadFormat.SWIPEABLE_INTER -> SwipeableInterstitialAdPreloader.destroyAll()
+            }
+        } catch (_: Exception) {
+        }
+        preloadTimes.keys.removeAll { it.format == format }
+        onMain {
+            held.entries.removeAll { (key, kept) ->
+                if (key.format == format) kept.forEach { (it.ad as? SwipeableInterstitialAd)?.destroy() }
+                key.format == format
+            }
+            stopped.removeAll { it.format == format }
+        }
     }
 
     /** Stops all preloading and drops the buffered and kept ads (app purchased, ads disabled). */
@@ -316,6 +366,7 @@ internal object AdKitPreloader : DefaultLifecycleObserver {
             InterstitialAdPreloader.destroyAll()
             RewardedAdPreloader.destroyAll()
             AppOpenAdPreloader.destroyAll()
+            SwipeableInterstitialAdPreloader.destroyAll()
         } catch (_: Exception) {
         }
         preloadTimes.clear()

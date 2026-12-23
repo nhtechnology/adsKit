@@ -13,20 +13,21 @@
  *
  * How it works
  * Every app using the library calls doGet (at most every 12 hours per device) with its package,
- * app name, version, library version and signing-certificate SHA-256. Each package + certificate
- * pair is one row. Set Status to DENY to switch ads off and crash that app (on its next check,
- * up to 12 hours), ALLOW to let it run again (a denied app re-checks on every start).
+ * app name, version, library version and signing-certificate SHA-256. Each package is one row.
+ * The "Signing SHA-256" cell lists every certificate seen for that package, one per line
+ * (Play signing key, upload key, debug keys, and any re-signed copy), so a new certificate is
+ * added to the same row instead of creating a new one.
+ * Set Status to DENY to switch ads off and crash that app (on its next check, up to 12 hours),
+ * ALLOW to let it run again (a denied app re-checks on every start).
+ *
+ * Upgrading from the version that kept one row per package + certificate: paste this file,
+ * run `mergeDuplicates` once from the editor, then redeploy (Manage deployments > Edit).
  */
 
 const SHEET_NAME = 'Apps';
 
-// Status for a package + certificate pair seen for the first time.
+// Status for a package seen for the first time.
 const NEW_APP_STATUS = 'ALLOW';
-
-// When true, a known package showing up with a new certificate (for example a re-signed copy)
-// starts as DENY. Off by default because your own debug / upload-key builds also have other
-// certificates than the Play-signed release.
-const DENY_NEW_CERT_FOR_KNOWN_PACKAGE = false;
 
 // Rows are read from cache and "Last seen" is written at most this often, to keep load low.
 const CACHE_SECONDS = 300;
@@ -64,7 +65,7 @@ function doGet(e) {
   if (!report.pkg) return json_({ allowed: true });
 
   try {
-    const cached = findRow_(readRows_(), report);
+    const cached = findRow_(readRows_(), report.pkg);
     if (cached.index !== -1 && !needsWrite_(cached.row, report)) {
       return json_({ allowed: isAllowed_(cached.row[COL.STATUS]) });
     }
@@ -88,12 +89,12 @@ function writeReport_(report) {
   try {
     const sheet = getSheet_();
     const rows = sheet.getDataRange().getValues();
-    const found = findRow_(rows, report);
+    const found = findRow_(rows, report.pkg);
     const now = new Date();
     let status;
 
     if (found.index === -1) {
-      status = DENY_NEW_CERT_FOR_KNOWN_PACKAGE && found.packageKnown ? 'DENY' : NEW_APP_STATUS;
+      status = NEW_APP_STATUS;
       const newRow = sheet.getLastRow() + 1;
       // Plain text, so the sheet doesn't turn versions like "1.0" into numbers
       sheet.getRange(newRow, 1, 1, COL.LIBRARY + 1).setNumberFormat('@');
@@ -103,6 +104,10 @@ function writeReport_(report) {
       status = String(found.row[COL.STATUS] || NEW_APP_STATUS);
       const sheetRow = found.index + 1;
       sheet.getRange(sheetRow, COL.NAME + 1).setValue(report.name);
+      if (!hasSha_(found.row, report.sha)) {
+        const shas = shaList_(found.row[COL.SHA]).concat([report.sha]);
+        sheet.getRange(sheetRow, COL.SHA + 1).setNumberFormat('@').setValue(shas.join('\n'));
+      }
       sheet.getRange(sheetRow, COL.VERSION_NAME + 1, 1, 3)
         .setValues([[report.versionName, report.versionCode, report.library]]);
       sheet.getRange(sheetRow, COL.LAST + 1).setValue(now);
@@ -115,26 +120,102 @@ function writeReport_(report) {
   }
 }
 
-// Write when "Last seen" is old or the app reports a different version than the sheet shows
+// Write when "Last seen" is old, the app reports a different version than the sheet shows,
+// or it is signed with a certificate not listed for the package yet
 function needsWrite_(row, report) {
   const lastSeen = new Date(row[COL.LAST]).getTime() || 0;
   return Date.now() - lastSeen > LAST_SEEN_UPDATE_MS ||
     String(row[COL.VERSION_NAME]) !== report.versionName ||
-    String(row[COL.LIBRARY]) !== report.library;
+    String(row[COL.LIBRARY]) !== report.library ||
+    !hasSha_(row, report.sha);
 }
 
-function findRow_(rows, report) {
-  let index = -1;
-  let packageKnown = false;
+function findRow_(rows, pkg) {
   for (let i = 1; i < rows.length; i++) {
-    if (String(rows[i][COL.PACKAGE]) !== report.pkg) continue;
-    packageKnown = true;
-    if (String(rows[i][COL.SHA]) === report.sha) {
-      index = i;
-      break;
+    if (String(rows[i][COL.PACKAGE]) === pkg) {
+      return { index: i, row: rows[i] };
     }
   }
-  return { index: index, row: index === -1 ? null : rows[index], packageKnown: packageKnown };
+  return { index: -1, row: null };
+}
+
+// The SHA cell holds every certificate seen for the package, one per line
+function shaList_(cell) {
+  return String(cell == null ? '' : cell).split(/[\s,]+/).filter(function (sha) {
+    return sha;
+  });
+}
+
+function hasSha_(row, sha) {
+  return !sha || shaList_(row[COL.SHA]).indexOf(sha) !== -1;
+}
+
+/**
+ * One-time cleanup: merges rows that share a package into one row per package.
+ * Keeps every SHA, the earliest "First seen", the latest "Last seen", the app name and versions
+ * from the most recently seen row, and DENY if any of the merged rows was DENY.
+ * Safe to run again; it does nothing when every package already has one row.
+ */
+function mergeDuplicates() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const sheet = getSheet_();
+    const rows = sheet.getDataRange().getValues();
+    const width = rows[0].length;
+    const order = [];
+    const groups = {};
+    for (let i = 1; i < rows.length; i++) {
+      const pkg = String(rows[i][COL.PACKAGE]).trim();
+      if (!pkg) continue;
+      if (!groups[pkg]) {
+        groups[pkg] = [];
+        order.push(pkg);
+      }
+      groups[pkg].push(rows[i]);
+    }
+
+    const merged = order.map(function (pkg) {
+      const group = groups[pkg];
+      const time = function (value) { return new Date(value).getTime() || 0; };
+      // App name, versions and any extra columns come from the most recently seen row
+      const latest = group.reduce(function (a, b) {
+        return time(b[COL.LAST]) > time(a[COL.LAST]) ? b : a;
+      });
+      const row = latest.slice();
+      const shas = [];
+      group.forEach(function (r) {
+        shaList_(r[COL.SHA]).forEach(function (sha) {
+          if (shas.indexOf(sha) === -1) shas.push(sha);
+        });
+      });
+      row[COL.PACKAGE] = pkg;
+      row[COL.SHA] = shas.join('\n');
+      row[COL.STATUS] = group.some(function (r) { return !isAllowed_(r[COL.STATUS]); })
+        ? 'DENY' : String(group[0][COL.STATUS] || NEW_APP_STATUS);
+      const firsts = group.map(function (r) { return r[COL.FIRST]; })
+        .filter(function (v) { return time(v) > 0; });
+      if (firsts.length) {
+        row[COL.FIRST] = firsts.reduce(function (a, b) { return time(b) < time(a) ? b : a; });
+      }
+      return row;
+    });
+
+    const dataRows = rows.length - 1;
+    if (merged.length === dataRows) {
+      console.log('Nothing to merge: ' + dataRows + ' rows, one per package.');
+      return;
+    }
+    sheet.getRange(2, 1, dataRows, width).clearContent();
+    if (merged.length) {
+      sheet.getRange(2, 1, merged.length, COL.LIBRARY + 1).setNumberFormat('@');
+      sheet.getRange(2, 1, merged.length, width).setValues(merged);
+    }
+    CacheService.getScriptCache().remove(CACHE_KEY);
+    console.log('Merged ' + dataRows + ' rows into ' + merged.length + ' packages.');
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function readRows_() {

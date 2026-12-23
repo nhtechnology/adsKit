@@ -10,6 +10,7 @@ import com.test.compose.adslibrary.navigation.AppRoute
 import io.monetize.kit.sdk.ads.open.OpenAdListener
 import io.monetize.kit.sdk.core.utils.adtype.BannerAdType
 import io.monetize.kit.sdk.core.utils.adtype.NativeAdType
+import io.monetize.kit.sdk.core.utils.adtype.PipAdPosition
 import io.monetize.kit.sdk.core.utils.init.AdKit
 import io.monetize.kit.sdk.data.impl.RevenueCatBuilder
 
@@ -86,6 +87,15 @@ class AppClass : Application(), ActivityLifecycleCallbacks {
                 "large_anchored_banner" to "ca-app-pub-3940256099942544/9214589741",
                 "banner_common" to "ca-app-pub-3940256099942544/9214589741",
             ),
+            mapOfSwipeableInterIds = mapOf(
+                "swipeable_inter" to "ca-app-pub-3940256099942544/3763914985",
+            ),
+            mapOfPipAdIds = mapOf(
+                "pip_ad" to "ca-app-pub-3940256099942544/9657123429",
+            ),
+            mapOfSqueezebackAdIds = mapOf(
+                "squeezeback_ad" to "ca-app-pub-3940256099942544/9983381271", // native test ID
+            ),
             defaultRemoteConfigBuilder = {
 
                 bool("OPEN_AD_ENABLE", true)
@@ -94,6 +104,8 @@ class AppClass : Application(), ActivityLifecycleCallbacks {
                 bool("INTER_LOADING_ENABLE", false)
                 bool("SPLASH_INTER_LOADING_ENABLE", true)
                 bool("OPEN_AD_LOADING_ENABLE", true)
+                bool("pip_ad_loadNewAd", false)
+                bool("squeezeback_ad_loadNewAd", false)
                 long("OPEN_AD_INSTANT_TIME", 8)
                 long("INTER_INSTANT_TIME", 8)
                 long("splash_time", 16)
@@ -158,6 +170,24 @@ class AppClass : Application(), ActivityLifecycleCallbacks {
                 fullScreen("reward_ad") {
                     enable(true)
                     instantReward(true)
+                }
+
+                //Swipeable interstitial ads
+                swipeableInterstitial("swipeable_inter") {
+                    enable(true)
+                    screenHold(false)
+                    maxScreenHold(5)
+                }
+
+                //Picture-in-picture ads
+                pictureInPicture("pip_ad") {
+                    enable(true)
+                    position(PipAdPosition.BOTTOM_LEFT) // set only to override PipAdConfig.position from Remote Config
+                }
+
+                //Squeezeback ads
+                squeezeback("squeezeback_ad") {
+                    enable(true)
                 }
 
                 //Banner Ads
@@ -234,11 +264,11 @@ class AppClass : Application(), ActivityLifecycleCallbacks {
 
                 AdKit.initializer.disableAds(false)
                 AdKit.analytics.showToast(false)
-                AdKit.nativeCustomLayoutHelper.setNativeCustomLayouts(
-                    largeNativeLayout = R.layout.large_native_layout_custom,
-                    smallNativeLayout = R.layout.small_native_layout_custom,
-                    smallNativeMediaViewLayout = R.layout.large_native_right_jazz_custom,
-                )
+//                AdKit.nativeCustomLayoutHelper.setNativeCustomLayouts(
+//                    largeNativeLayout = R.layout.large_native_layout_custom,
+//                    smallNativeLayout = R.layout.small_native_layout_custom,
+//                    smallNativeMediaViewLayout = R.layout.large_native_right_jazz_custom,
+//                )
 
                 AdKit.openAdManager.excludeNavigationRoutesFromOpenAd(
                     AppRoute.SplashRoute.route,
